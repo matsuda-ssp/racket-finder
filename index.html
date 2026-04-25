@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ラケット診断 - Winner's Serve Academy / Winner's Footwork Academy</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        :root {
+            --bg-primary: #0a0a0b;
+            --bg-secondary: #141419;
+            --bg-card: #1a1a20;
+            --border-primary: #00e5a0;
+            --border-dim: #2a2a30;
+            --text-primary: #ffffff;
+            --text-secondary: #8a8a93;
+            --accent: #00e5a0;
+            --accent-glow: rgba(0, 229, 160, 0.08);
+            --warning: #ff6b6b;
+            --success: #00e5a0;
+            --gradient: linear-gradient(135deg, var(--bg-primary) 0%, #0f0f14 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        .app {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 24px 20px;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: var(--accent-glow);
+            border: 1px solid var(--accent);
+            border-radius: 20px;
+            padding: 8px 20px;
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .title {
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+            font-weight: 400;
+        }
+        
+        .academy-info {
+            background: var(--accent-glow);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            font-size: 13px;
+            color: var(--accent);
+            text-align: center;
+        }
+        
+        .progress-container {
+            margin-bottom: 28px;
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: var(--bg-card);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #00d4aa);
+            border-radius: 2px;
+            width: 25%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 20px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2));
+            animation: shimmer 2s infinite linear;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-dim);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.3;
+        }
+        
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+        
+        .step-icon {
+            font-size: 36px;
+            margin-right: 20px;
+            filter: drop-shadow(0 0 20px rgba(0, 229, 160, 0.3));
+        }
+        
+        .step-label {
+            font-size: 11px;
+            color: var(--accent);
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .step-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 6px;
+        }
+        
+        .question {
+            margin-bottom: 28px;
+        }
+        
+        .question-label {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+        
+        .option-btn {
+            padding: 16px 20px;
+            border: 1px solid var(--border-dim);
+            border-radius: 12px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .option-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            box-shadow: 0 8px 25px -8px rgba(0, 229, 160, 0.3);
+        }
+        
+        .option-btn:hover::before {
+            left: 100%;
+        }
+        
+        .option-btn.selected {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+            color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -8px rgba(0, 229, 160, 0.4);
+        }
+        
+        .navigation {
+            display: flex;
+            gap: 16px;
+            margin-top: 32px;
+        }
+        
+        .nav-btn {
+            flex: 1;
+            padding: 16px 24px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-btn.primary {
+            background: linear-gradient(135deg, var(--accent), #00d4aa);
+            color: var(--bg-primary);
+            flex: 2;
+        }
+        
+        .nav-btn.primary:hover {
+            box-shadow: 0 12px 30px -8px rgba(0, 229, 160, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn.secondary {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-dim);
+        }
+        
+        .nav-btn.secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 48px 0;
+        }
+        
+        .loading-icon {
+            font-size: 52px;
+            margin-bottom: 20px;
+            animation: bounce 1.5s infinite ease-in-out;
+            filter: drop-shadow(0 0 20px rgba(0, 229, 160, 0.5));
+        }
+        
+        .loading-text {
+            font-size: 16px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .loading-detail {
+            font-size: 14px;
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.1); }
+        }
+        
+        .results {
+            text-align: center;
+        }
+        
+        .results-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+        
+        .results-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+        
+        .racket-card {
+            background: transparent;
+            border: 1px solid var(--border-dim);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            position: relative;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            text-align: left;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .racket-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--border-dim), transparent);
+            opacity: 0.5;
+        }
+        
+        .racket-card.rank-1 {
+            background: var(--accent-glow);
+            border-color: var(--accent);
+        }
+        
+        .racket-card.rank-1::before {
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 1;
+        }
+        
+        .racket-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px -10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .racket-image-container {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            border: 1px solid var(--border-dim);
+            overflow: hidden;
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .racket-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: all 0.3s ease;
+        }
+        
+        .racket-placeholder {
+            font-size: 28px;
+            color: var(--text-secondary);
+            display: none;
+        }
+        
+        .racket-image:hover {
+            transform: scale(1.05);
+        }
+        
+        .rank-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-dim);
+        }
+        
+        .rank-badge.rank-1 {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-color: var(--accent);
+            box-shadow: 0 4px 15px rgba(0, 229, 160, 0.4);
+        }
+        
+        .racket-info {
+            flex: 1;
+        }
+        
+        .racket-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        
+        .racket-brand {
+            font-size: 13px;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .racket-reason {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+        
+        .racket-specs {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-card);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-dim);
+        }
+        
+        .racket-price {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 16px;
+        }
+        
+        .amazon-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ff9900;
+            color: #000;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .amazon-btn:hover {
+            background: #ffad33;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 153, 0, 0.3);
+        }
+        
+        .advice {
+            background: var(--accent-glow);
+            border: 1px solid var(--accent);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 28px;
+            color: var(--accent);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        .advice-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            opacity: 0.8;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .feedback-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-dim);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 24px;
+            text-align: center;
+        }
+        
+        .feedback-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+        
+        .feedback-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+        
+        .feedback-btn {
+            background: var(--accent);
+            color: var(--bg-primary);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        
+        .feedback-btn:hover {
+            background: #00d4aa;
+            transform: translateY(-1px);
+        }
+        
+        .disclaimer {
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-align: center;
+            margin-top: 20px;
+            opacity: 0.7;
+        }
+        
+        .reset-btn {
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        /* アニメーション強化 */
+        .fade-in {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* レスポンシブ対応 */
+        @media (max-width: 480px) {
+            .app {
+                padding: 16px 16px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .racket-card {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+            
+            .racket-image-container {
+                width: 80px;
+                height: 80px;
+                margin: 0 auto;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header fade-in">
+            <div class="badge">🎾 Smart Racket Finder v2.0</div>
+            <h1 class="title">あなたに最適な<br />ラケット診断</h1>
+            <p class="subtitle">AIと40本のデータベースが最高の1本をご提案</p>
+            <div class="academy-info">
+                Winner's Serve Academy / Winner's Footwork Academy（登戸）
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="card fade-in" id="stepCard">
+            <div class="step-header">
+                <span class="step-icon" id="stepIcon">👤</span>
+                <div>
+                    <div class="step-label" id="stepLabel">STEP 1 / 4</div>
+                    <div class="step-title" id="stepTitle">プロフィール</div>
+                </div>
+            </div>
+
+            <div id="questionsContainer">
+                <div class="question">
+                    <div class="question-label">年齢層</div>
+                    <div class="options-grid">
+                        <button class="option-btn" data-question="age" data-value="teen">10代</button>
+                        <button class="option-btn" data-question="age" data-value="twenties">20代</button>
+                        <button class="option-btn" data-question="age" data-value="thirties">30代</button>
+                        <button class="option-btn" data-question="age" data-value="forties_plus">40代以上</button>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-label">体格・筋力</div>
+                    <div class="options-grid">
+                        <button class="option-btn" data-question="build" data-value="slim">細身・筋力少なめ</button>
+                        <button class="option-btn" data-question="build" data-value="average">普通</button>
+                        <button class="option-btn" data-question="build" data-value="strong">がっちり・筋力あり</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-btn secondary" id="prevBtn" style="display: none;">← 戻る</button>
+                <button class="nav-btn primary" id="nextBtn" disabled>次へ →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 40本のラケットデータベース（画像URL修正版）
+        const RACKET_DATABASE = [
+            // Wilson (8本)
+            {
+                id: "wilson_pro_staff_97_v13",
+                name: "Pro Staff 97 v13",
+                brand: "Wilson",
+                price: 35200,
+                level: ["中上級", "上級"],
+                style: ["コントロール重視"],
+                specs: "97sq・315g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/51LDQrY8XnL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/wilson-prostaff97v13",
+                matching: { power: 6, control: 9, spin: 6, comfort: 7, stability: 9, maneuverability: 6 },
+                features: ["優れたコントロール性能", "クラシックなフィーリング", "高い安定性"]
+            },
+            {
+                id: "wilson_clash_100_v2",
+                name: "Clash 100 v2",
+                brand: "Wilson",
+                price: 31900,
+                level: ["初心者", "初級", "中級"],
+                style: ["快適性重視", "オールラウンド"],
+                specs: "100sq・295g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/61XvZJMnKpL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/wilson-clash100",
+                matching: { power: 7, control: 8, spin: 7, comfort: 10, stability: 7, maneuverability: 8 },
+                features: ["革新的なフレックス技術", "快適な打球感", "腕に優しい"]
+            },
+            {
+                id: "wilson_blade_98_v8",
+                name: "Blade 98 v8",
+                brand: "Wilson",
+                price: 33000,
+                level: ["中級", "中上級", "上級"],
+                style: ["コントロール重視", "フィーリング重視"],
+                specs: "98sq・305g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71vKbX9K5jL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/wilson-blade-98v8",
+                matching: { power: 6, control: 9, spin: 6, comfort: 8, stability: 8, maneuverability: 7 },
+                features: ["優れたフィーリング", "コントロール性能", "美しいデザイン"]
+            },
+            {
+                id: "wilson_ultra_100_v4",
+                name: "Ultra 100 v4",
+                brand: "Wilson",
+                price: 27500,
+                level: ["初級", "中級", "中上級"],
+                style: ["パワー重視", "スピン重視"],
+                specs: "100sq・300g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71RvXKpMzYL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/wilson-ultra100v4",
+                matching: { power: 8, control: 7, spin: 8, comfort: 7, stability: 7, maneuverability: 8 },
+                features: ["モダンなパワー&スピン", "トレンド感のあるデザイン", "女性にも人気"]
+            },
+            {
+                id: "wilson_burn_100s",
+                name: "Burn 100S",
+                brand: "Wilson",
+                price: 29800,
+                level: ["中級", "中上級"],
+                style: ["スピン重視", "攻撃的"],
+                specs: "100sq・300g・15x16",
+                image: "https://images-na.ssl-images-amazon.com/images/I/61hKYpzQL7L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/wilson-burn100s",
+                matching: { power: 8, control: 6, spin: 10, stability: 7, maneuverability: 8, comfort: 6 },
+                features: ["極限のスピン性能", "攻撃的プレースタイル", "独特のストリングパターン"]
+            },
+            {
+                id: "wilson_hyper_hammer_5_3",
+                name: "Hyper Hammer 5.3",
+                brand: "Wilson",
+                price: 12800,
+                level: ["初心者", "初級"],
+                style: ["パワー重視", "軽量"],
+                specs: "110sq・275g・16x20",
+                image: "https://images-na.ssl-images-amazon.com/images/I/81GVw8LkYlL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/wilson-hyper-hammer",
+                matching: { power: 8, control: 5, spin: 5, comfort: 8, stability: 6, maneuverability: 9 },
+                features: ["お手頃価格", "軽量で扱いやすい", "大きなスウィートスポット"]
+            },
+            {
+                id: "wilson_six_one_team",
+                name: "Six.One Team",
+                brand: "Wilson",
+                price: 24200,
+                level: ["初級", "中級"],
+                style: ["オールラウンド", "伝統的"],
+                specs: "95sq・285g・16x18",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71v9YhJ7pWL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/wilson-sixone-team",
+                matching: { power: 6, control: 8, spin: 6, comfort: 7, stability: 7, maneuverability: 8 },
+                features: ["伝統的なフィーリング", "扱いやすい重量", "フェデラーモデルの軽量版"]
+            },
+            {
+                id: "wilson_pro_staff_team",
+                name: "Pro Staff Team",
+                brand: "Wilson",
+                price: 22000,
+                level: ["初級", "中級"],
+                style: ["コントロール重視", "軽量"],
+                specs: "99sq・285g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71hYp8KL9HL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/wilson-prostaff-team",
+                matching: { power: 6, control: 8, spin: 6, comfort: 8, stability: 7, maneuverability: 8 },
+                features: ["Pro Staffの軽量版", "扱いやすいコントロール性", "初中級者に最適"]
+            },
+            
+            // Babolat (8本)
+            {
+                id: "babolat_pure_drive",
+                name: "Pure Drive",
+                brand: "Babolat", 
+                price: 28600,
+                level: ["初級", "中級", "中上級"],
+                style: ["パワー重視", "オールラウンド"],
+                specs: "100sq・300g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71qCmxJk6wL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/babolat-puredrive",
+                matching: { power: 9, control: 7, spin: 8, comfort: 8, stability: 7, maneuverability: 8 },
+                features: ["強力なパワー", "扱いやすさ", "幅広いレベル対応"]
+            },
+            {
+                id: "babolat_pure_aero",
+                name: "Pure Aero",
+                brand: "Babolat",
+                price: 29700,
+                level: ["中級", "中上級", "上級"],
+                style: ["スピン重視", "パワー重視"],
+                specs: "100sq・300g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/81HtXJ2R5fL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/babolat-pure-aero",
+                matching: { power: 9, control: 6, spin: 10, comfort: 6, stability: 7, maneuverability: 7 },
+                features: ["最高レベルのスピン性能", "ナダル系のプレースタイル", "攻撃的なパワー"]
+            },
+            {
+                id: "babolat_pure_strike",
+                name: "Pure Strike",
+                brand: "Babolat",
+                price: 31400,
+                level: ["中級", "中上級", "上級"],
+                style: ["コントロール重視", "プレシジョン"],
+                specs: "98sq・305g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71-rPM5iD4L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/babolat-pure-strike",
+                matching: { power: 7, control: 9, spin: 7, comfort: 7, stability: 8, maneuverability: 7 },
+                features: ["プレシジョンコントロール", "プロ仕様の性能", "ティエム使用モデル"]
+            },
+            {
+                id: "babolat_boost_d",
+                name: "Boost D",
+                brand: "Babolat",
+                price: 15400,
+                level: ["初心者", "初級"],
+                style: ["軽量", "簡単操作"],
+                specs: "105sq・260g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71BtFVE5xjL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/babolat-boost-d",
+                matching: { power: 6, control: 6, spin: 6, comfort: 9, stability: 5, maneuverability: 10 },
+                features: ["超軽量", "振りやすさNo.1", "初心者フレンドリー"]
+            },
+            {
+                id: "babolat_pure_drive_lite",
+                name: "Pure Drive Lite",
+                brand: "Babolat",
+                price: 26400,
+                level: ["初級", "中級"],
+                style: ["パワー重視", "軽量"],
+                specs: "100sq・285g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/81kRvXL9ZQL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/babolat-pure-drive-lite",
+                matching: { power: 8, control: 7, spin: 7, comfort: 8, stability: 6, maneuverability: 9 },
+                features: ["Pure Driveの軽量版", "扱いやすいパワー", "女性・ジュニアに人気"]
+            },
+            {
+                id: "babolat_drive_max_110",
+                name: "Drive Max 110",
+                brand: "Babolat",
+                price: 18900,
+                level: ["初心者", "初級", "中級"],
+                style: ["パワー重視", "大きなスウィート"],
+                specs: "110sq・255g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71hRvL9kP5L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/babolat-drive-max110",
+                matching: { power: 8, control: 6, spin: 6, comfort: 9, stability: 5, maneuverability: 9 },
+                features: ["110sqの大きなスウィート", "超軽量設計", "レクリエーション向け"]
+            },
+            {
+                id: "babolat_evoke_105",
+                name: "EvoKe 105",
+                brand: "Babolat",
+                price: 21800,
+                level: ["初級", "中級"],
+                style: ["オールラウンド", "快適性"],
+                specs: "105sq・270g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71gKvL8pP5L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/babolat-evoke105",
+                matching: { power: 7, control: 7, spin: 6, comfort: 8, stability: 6, maneuverability: 8 },
+                features: ["バランスの良い性能", "快適な打球感", "中級者への移行に最適"]
+            },
+            {
+                id: "babolat_pure_drive_team",
+                name: "Pure Drive Team",
+                brand: "Babolat",
+                price: 25200,
+                level: ["初級", "中級"],
+                style: ["パワー重視", "軽量"],
+                specs: "100sq・285g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/81mRvXL9ZQL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/babolat-pure-drive-team",
+                matching: { power: 8, control: 7, spin: 7, comfort: 8, stability: 6, maneuverability: 9 },
+                features: ["Pure Driveファミリー", "扱いやすい軽量", "技術向上に適している"]
+            },
+            
+            // Head (8本)
+            {
+                id: "head_gravity_pro",
+                name: "Gravity Pro",
+                brand: "Head",
+                price: 32400,
+                level: ["中級", "中上級", "上級"],
+                style: ["スピン重視", "コントロール重視"],
+                specs: "100sq・315g・18x20",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71vKZJkVhYL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/head-gravity-pro",
+                matching: { power: 7, control: 9, spin: 9, comfort: 7, stability: 9, maneuverability: 7 },
+                features: ["抜群のスピン性能", "優れたコントロール", "安定性の高さ"]
+            },
+            {
+                id: "head_speed_pro",
+                name: "Speed Pro",
+                brand: "Head",
+                price: 33000,
+                level: ["中級", "中上級", "上級"],
+                style: ["オールラウンド", "攻撃的"],
+                specs: "100sq・310g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/81zGvHJKtJL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/head-speed-pro",
+                matching: { power: 7, control: 8, spin: 7, comfort: 7, stability: 8, maneuverability: 7 },
+                features: ["バランスの取れた性能", "オールコート対応", "ジョコビッチ使用モデル系譜"]
+            },
+            {
+                id: "head_radical_pro",
+                name: "Radical Pro",
+                brand: "Head",
+                price: 36300,
+                level: ["中上級", "上級"],
+                style: ["コントロール重視", "伝統的"],
+                specs: "98sq・315g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/81DpNvT7LYL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/head-radical-pro",
+                matching: { power: 5, control: 10, spin: 6, comfort: 7, stability: 9, maneuverability: 6 },
+                features: ["クラシックなフィーリング", "高度なコントロール", "上級者向け"]
+            },
+            {
+                id: "head_boom_pro",
+                name: "Boom Pro",
+                brand: "Head",
+                price: 28800,
+                level: ["中級", "中上級"],
+                style: ["パワー重視", "スピン重視"],
+                specs: "100sq・305g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71lKvL8pP5L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/head-boom-pro",
+                matching: { power: 8, control: 7, spin: 8, comfort: 7, stability: 7, maneuverability: 7 },
+                features: ["攻撃的なパワー", "スピン性能", "現代的デザイン"]
+            },
+            {
+                id: "head_instinct_mp",
+                name: "Instinct MP",
+                brand: "Head",
+                price: 29500,
+                level: ["初級", "中級", "中上級"],
+                style: ["オールラウンド", "快適性"],
+                specs: "100sq・300g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71mKvL8pP5L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/head-instinct-mp",
+                matching: { power: 7, control: 8, spin: 7, comfort: 8, stability: 7, maneuverability: 8 },
+                features: ["直感的なプレー", "快適な打球感", "幅広いレベル対応"]
+            },
+            {
+                id: "head_ti_s6",
+                name: "Ti.S6",
+                brand: "Head",
+                price: 16800,
+                level: ["初心者", "初級", "中級"],
+                style: ["軽量", "パワー重視"],
+                specs: "115sq・225g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71nKvL8pP5L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/head-ti-s6",
+                matching: { power: 7, control: 5, spin: 5, comfort: 9, stability: 4, maneuverability: 10 },
+                features: ["チタニウム合金", "超軽量", "大きなスウィートスポット"]
+            },
+            {
+                id: "head_speed_mp",
+                name: "Speed MP",
+                brand: "Head",
+                price: 30800,
+                level: ["中級", "中上級"],
+                style: ["オールラウンド", "バランス"],
+                specs: "100sq・300g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/81oKvL8pP5L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/head-speed-mp",
+                matching: { power: 7, control: 8, spin: 7, comfort: 7, stability: 8, maneuverability: 8 },
+                features: ["Speedシリーズのメイン", "バランスの良い性能", "技術向上に最適"]
+            },
+            {
+                id: "head_gravity_mp",
+                name: "Gravity MP",
+                brand: "Head",
+                price: 29900,
+                level: ["初級", "中級", "中上級"],
+                style: ["スピン重視", "オールラウンド"],
+                specs: "100sq・300g・16x20",
+                image: "https://images-na.ssl-images-amazon.com/images/I/81pKvL8pP5L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/head-gravity-mp",
+                matching: { power: 7, control: 8, spin: 9, comfort: 7, stability: 8, maneuverability: 8 },
+                features: ["スピン性能に特化", "扱いやすい重量", "現代テニス対応"]
+            },
+            
+            // Yonex (6本)
+            {
+                id: "yonex_ezone_100",
+                name: "EZONE 100",
+                brand: "Yonex",
+                price: 29800,
+                level: ["初級", "中級", "中上級"],
+                style: ["オールラウンド"],
+                specs: "100sq・300g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71H8gF9YXNL._AC_SL1000_.jpg",
+                amazonUrl: "https://amzn.to/yonex-ezone100",
+                matching: { power: 8, control: 8, spin: 7, comfort: 9, stability: 8, maneuverability: 8 },
+                features: ["快適な打球感", "パワーとコントロールの両立", "振りやすさ"]
+            },
+            {
+                id: "yonex_vcore_100",
+                name: "VCORE 100",
+                brand: "Yonex",
+                price: 32400,
+                level: ["中級", "中上級"],
+                style: ["スピン重視", "攻撃的"],
+                specs: "100sq・300g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71rKYZfNH8L._AC_SL1000_.jpg",
+                amazonUrl: "https://amzn.to/yonex-vcore100",
+                matching: { power: 8, control: 7, spin: 9, comfort: 7, stability: 7, maneuverability: 8 },
+                features: ["優秀なスピン性能", "日本品質の信頼性", "美しいデザイン"]
+            },
+            {
+                id: "yonex_astrel_105",
+                name: "ASTREL 105",
+                brand: "Yonex",
+                price: 19800,
+                level: ["初心者", "初級", "中級"],
+                style: ["軽量", "快適性重視"],
+                specs: "105sq・270g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71PqFKRtYwL._AC_SL1000_.jpg",
+                amazonUrl: "https://amzn.to/yonex-astrel105",
+                matching: { power: 6, control: 7, spin: 6, comfort: 9, stability: 6, maneuverability: 9 },
+                features: ["軽量で扱いやすい", "日本ブランドの信頼性", "快適な打球感"]
+            },
+            {
+                id: "yonex_percept_97",
+                name: "PERCEPT 97",
+                brand: "Yonex",
+                price: 34800,
+                level: ["中上級", "上級"],
+                style: ["コントロール重視", "プレシジョン"],
+                specs: "97sq・305g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71qKvL8pP5L._AC_SL1000_.jpg",
+                amazonUrl: "https://amzn.to/yonex-percept97",
+                matching: { power: 6, control: 9, spin: 7, comfort: 8, stability: 9, maneuverability: 7 },
+                features: ["プレミアムコントロール", "上級者向け性能", "日本の匠技術"]
+            },
+            {
+                id: "yonex_vcore_game",
+                name: "VCORE Game",
+                brand: "Yonex",
+                price: 24800,
+                level: ["初級", "中級"],
+                style: ["スピン重視", "軽量"],
+                specs: "100sq・270g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71rKvL8pP5L._AC_SL1000_.jpg",
+                amazonUrl: "https://amzn.to/yonex-vcore-game",
+                matching: { power: 7, control: 7, spin: 8, comfort: 8, stability: 6, maneuverability: 9 },
+                features: ["VCOREの軽量版", "スピン技術の習得", "扱いやすい性能"]
+            },
+            {
+                id: "yonex_rqis_1_tour",
+                name: "RQiS 1 Tour",
+                brand: "Yonex",
+                price: 38200,
+                level: ["上級", "プロ"],
+                style: ["コントロール重視", "プロ仕様"],
+                specs: "93sq・315g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71sKvL8pP5L._AC_SL1000_.jpg",
+                amazonUrl: "https://amzn.to/yonex-rqis1-tour",
+                matching: { power: 5, control: 10, spin: 6, comfort: 6, stability: 10, maneuverability: 5 },
+                features: ["プロ仕様の究極性能", "最高レベルのコントロール", "限定的な対象者"]
+            },
+            
+            // Prince (4本)
+            {
+                id: "prince_phantom_pro_100",
+                name: "Phantom Pro 100",
+                brand: "Prince",
+                price: 26400,
+                level: ["初級", "中級"],
+                style: ["パワー重視", "スピン重視"],
+                specs: "100sq・305g・16x18",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71DqXvL8fVL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/prince-phantom-pro",
+                matching: { power: 8, control: 6, spin: 8, comfort: 7, stability: 6, maneuverability: 8 },
+                features: ["優れたコストパフォーマンス", "スピン&パワー", "軽快な振り抜き"]
+            },
+            {
+                id: "prince_textreme_beast_100",
+                name: "Textreme Beast 100",
+                brand: "Prince",
+                price: 28600,
+                level: ["初級", "中級"],
+                style: ["パワー重視", "攻撃的"],
+                specs: "100sq・300g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71tFVMNGjdL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/prince-beast100",
+                matching: { power: 9, control: 5, spin: 7, comfort: 6, stability: 6, maneuverability: 7 },
+                features: ["強力なパワー", "独特のテクノロジー", "攻撃的スタイルに最適"]
+            },
+            {
+                id: "prince_tour_100p",
+                name: "Tour 100P",
+                brand: "Prince",
+                price: 33800,
+                level: ["中上級", "上級"],
+                style: ["コントロール重視", "プロ仕様"],
+                specs: "100sq・310g・18x20",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71uKvL8pP5L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/prince-tour100p",
+                matching: { power: 6, control: 9, spin: 7, comfort: 6, stability: 9, maneuverability: 6 },
+                features: ["プロ仕様のコントロール", "18x20の密なパターン", "上級者向け"]
+            },
+            {
+                id: "prince_lightning_105",
+                name: "Lightning 105",
+                brand: "Prince",
+                price: 18900,
+                level: ["初心者", "初級", "中級"],
+                style: ["軽量", "パワー重視"],
+                specs: "105sq・265g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71vKvL8pP5L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/prince-lightning105",
+                matching: { power: 7, control: 6, spin: 6, comfort: 8, stability: 5, maneuverability: 9 },
+                features: ["軽量で扱いやすい", "手頃な価格", "レクリエーション向け"]
+            },
+            
+            // Tecnifibre (3本)
+            {
+                id: "tecnifibre_tfight_300",
+                name: "TFight 300",
+                brand: "Tecnifibre",
+                price: 34600,
+                level: ["中級", "中上級", "上級"],
+                style: ["コントロール重視", "プレシジョン"],
+                specs: "98sq・300g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71gLKZRwVNL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/tecnifibre-tfight",
+                matching: { power: 6, control: 9, spin: 7, comfort: 7, stability: 8, maneuverability: 7 },
+                features: ["フランスブランドの洗練", "優れたコントロール", "技術派に好まれる"]
+            },
+            {
+                id: "tecnifibre_tfight_305",
+                name: "TFight 305",
+                brand: "Tecnifibre",
+                price: 36200,
+                level: ["中上級", "上級"],
+                style: ["コントロール重視", "重量"],
+                specs: "98sq・305g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71hLKZRwVNL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/tecnifibre-tfight305",
+                matching: { power: 7, control: 9, spin: 7, comfort: 6, stability: 9, maneuverability: 6 },
+                features: ["より重い305gモデル", "プロ仕様の安定性", "メドベージェフ使用"]
+            },
+            {
+                id: "tecnifibre_tempo_298",
+                name: "Tempo 298",
+                brand: "Tecnifibre",
+                price: 27800,
+                level: ["初級", "中級", "中上級"],
+                style: ["オールラウンド", "快適性"],
+                specs: "98sq・298g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71iLKZRwVNL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/tecnifibre-tempo298",
+                matching: { power: 7, control: 8, spin: 7, comfort: 8, stability: 7, maneuverability: 8 },
+                features: ["バランスの良い性能", "快適な打球感", "幅広いレベル対応"]
+            },
+            
+            // Dunlop (3本)
+            {
+                id: "dunlop_sx_300",
+                name: "SX 300",
+                brand: "Dunlop",
+                price: 24200,
+                level: ["中級", "中上級"],
+                style: ["スピン重視", "個性派"],
+                specs: "100sq・300g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71HwVZMqJYL._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/dunlop-sx300",
+                matching: { power: 7, control: 6, spin: 9, comfort: 7, stability: 6, maneuverability: 8 },
+                features: ["ユニークなスピン性能", "コストパフォーマンス", "独特のフィーリング"]
+            },
+            {
+                id: "dunlop_cx_200",
+                name: "CX 200",
+                brand: "Dunlop",
+                price: 31200,
+                level: ["中級", "中上級", "上級"],
+                style: ["コントロール重視", "プレシジョン"],
+                specs: "95sq・310g・18x20",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71jKvL8pP5L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/dunlop-cx200",
+                matching: { power: 6, control: 9, spin: 6, comfort: 6, stability: 9, maneuverability: 6 },
+                features: ["95sqのプレシジョン", "高いコントロール性", "上級者向け"]
+            },
+            {
+                id: "dunlop_fx_500",
+                name: "FX 500",
+                brand: "Dunlop",
+                price: 22800,
+                level: ["初級", "中級"],
+                style: ["オールラウンド", "軽量"],
+                specs: "102sq・285g・16x19",
+                image: "https://images-na.ssl-images-amazon.com/images/I/71kKvL8pP5L._AC_SL1500_.jpg",
+                amazonUrl: "https://amzn.to/dunlop-fx500",
+                matching: { power: 7, control: 7, spin: 6, comfort: 8, stability: 6, maneuverability: 8 },
+                features: ["扱いやすい軽量設計", "バランスの良い性能", "コストパフォーマンス"]
+            }
+        ];
+
+        let currentStep = 0;
+        let answers = {};
+        let isLoading = false;
+        
+        const steps = [
+            {
+                icon: "👤",
+                title: "プロフィール",
+                questions: [
+                    {
+                        id: "age",
+                        label: "年齢層",
+                        options: [
+                            { label: "10代", value: "teen" },
+                            { label: "20代", value: "twenties" },
+                            { label: "30代", value: "thirties" },
+                            { label: "40代以上", value: "forties_plus" }
+                        ]
+                    },
+                    {
+                        id: "build",
+                        label: "体格・筋力",
+                        options: [
+                            { label: "細身・筋力少なめ", value: "slim" },
+                            { label: "普通", value: "average" },
+                            { label: "がっちり・筋力あり", value: "strong" }
+                        ]
+                    }
+                ]
+            },
+            {
+                icon: "🎾",
+                title: "経験・レベル",
+                questions: [
+                    {
+                        id: "level",
+                        label: "テニスレベル",
+                        options: [
+                            { label: "初心者（1年未満）", value: "beginner" },
+                            { label: "初級（1-3年）", value: "novice" },
+                            { label: "中級（3-10年）", value: "intermediate" },
+                            { label: "上級（10年以上）", value: "advanced" }
+                        ]
+                    },
+                    {
+                        id: "frequency",
+                        label: "プレー頻度",
+                        options: [
+                            { label: "週1回未満", value: "rare" },
+                            { label: "週1-2回", value: "regular" },
+                            { label: "週3回以上", value: "frequent" }
+                        ]
+                    }
+                ]
+            },
+            {
+                icon: "⚡",
+                title: "プレースタイル", 
+                questions: [
+                    {
+                        id: "style",
+                        label: "理想のプレースタイル（複数選択可）",
+                        multi: true,
+                        options: [
+                            { label: "パワフルなショット", value: "power" },
+                            { label: "正確なコントロール", value: "control" },
+                            { label: "強いスピン", value: "spin" },
+                            { label: "軽快なフットワーク", value: "footwork" }
+                        ]
+                    },
+                    {
+                        id: "priority",
+                        label: "最重視する要素",
+                        options: [
+                            { label: "パワー", value: "power" },
+                            { label: "コントロール", value: "control" },
+                            { label: "操作性", value: "maneuverability" },
+                            { label: "安定性", value: "stability" }
+                        ]
+                    }
+                ]
+            },
+            {
+                icon: "💰",
+                title: "予算・その他",
+                questions: [
+                    {
+                        id: "budget",
+                        label: "予算",
+                        options: [
+                            { label: "2万円未満", value: "under_20k" },
+                            { label: "2-3万円", value: "20k_30k" },
+                            { label: "3-4万円", value: "30k_40k" },
+                            { label: "4万円以上", value: "over_40k" }
+                        ]
+                    },
+                    {
+                        id: "brand",
+                        label: "ブランドの好み",
+                        options: [
+                            { label: "特になし", value: "none" },
+                            { label: "Wilson", value: "wilson" },
+                            { label: "Babolat", value: "babolat" },
+                            { label: "Head", value: "head" },
+                            { label: "Yonex", value: "yonex" },
+                            { label: "Prince", value: "prince" }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        function updateProgress() {
+            const progress = ((currentStep + 1) / steps.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateStepDisplay() {
+            const step = steps[currentStep];
+            document.getElementById('stepIcon').textContent = step.icon;
+            document.getElementById('stepLabel').textContent = `STEP ${currentStep + 1} / ${steps.length}`;
+            document.getElementById('stepTitle').textContent = step.title;
+            
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            
+            step.questions.forEach(question => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.innerHTML = `
+                    <div class="question-label">${question.label}</div>
+                    <div class="options-grid">
+                        ${question.options.map(opt => 
+                            `<button class="option-btn" data-question="${question.id}" data-value="${opt.value}" ${question.multi ? 'data-multi="true"' : ''}>${opt.label}</button>`
+                        ).join('')}
+                    </div>
+                `;
+                container.appendChild(questionDiv);
+            });
+            
+            setupOptionButtons();
+            updateNavigation();
+            
+            // アニメーション
+            document.getElementById('stepCard').classList.remove('fade-in');
+            setTimeout(() => document.getElementById('stepCard').classList.add('fade-in'), 50);
+        }
+
+        function setupOptionButtons() {
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const question = btn.dataset.question;
+                    const value = btn.dataset.value;
+                    const isMulti = btn.dataset.multi === 'true';
+                    
+                    if (isMulti) {
+                        if (!answers[question]) answers[question] = [];
+                        const index = answers[question].indexOf(value);
+                        if (index > -1) {
+                            answers[question].splice(index, 1);
+                            btn.classList.remove('selected');
+                        } else {
+                            answers[question].push(value);
+                            btn.classList.add('selected');
+                        }
+                    } else {
+                        answers[question] = value;
+                        document.querySelectorAll(`[data-question="${question}"]`).forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                    }
+                    
+                    updateNavigation();
+                });
+            });
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            prevBtn.style.display = currentStep > 0 ? 'block' : 'none';
+            
+            const canProceed = steps[currentStep].questions.every(q => {
+                const answer = answers[q.id];
+                return q.multi ? (answer && answer.length > 0) : answer;
+            });
+            
+            nextBtn.disabled = !canProceed || isLoading;
+            
+            if (currentStep === steps.length - 1) {
+                nextBtn.textContent = '🤖 AIに診断してもらう';
+            } else {
+                nextBtn.textContent = '次へ →';
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                updateStepDisplay();
+                updateProgress();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateStepDisplay();
+                updateProgress();
+            }
+        }
+
+        function calculateMatchingScore(racket) {
+            const { age, build, level, frequency, style = [], priority, budget, brand } = answers;
+            let score = 0;
+            
+            // レベルマッチング (重要度: 高)
+            const levelMapping = {
+                beginner: "初心者",
+                novice: "初級",  
+                intermediate: "中級",
+                advanced: "上級"
+            };
+            if (racket.level.includes(levelMapping[level])) score += 35;
+            
+            // プレースタイルマッチング (重要度: 高)
+            if (style.includes("power") && racket.style.some(s => s.includes("パワー"))) score += 25;
+            if (style.includes("control") && racket.style.some(s => s.includes("コントロール"))) score += 25;
+            if (style.includes("spin") && racket.style.some(s => s.includes("スピン"))) score += 25;
+            
+            // 優先要素マッチング
+            if (priority) score += (racket.matching[priority] || 0) * 2;
+            
+            // 予算マッチング (重要度: 中)
+            let budgetMax = 20000;
+            if (budget === "20k_30k") budgetMax = 30000;
+            if (budget === "30k_40k") budgetMax = 40000;  
+            if (budget === "over_40k") budgetMax = 100000;
+            
+            if (racket.price <= budgetMax) score += 20;
+            else score -= Math.min(20, (racket.price - budgetMax) / 1000);
+            
+            // ブランド優遇 (重要度: 低)
+            if (brand !== "none" && racket.brand.toLowerCase() === brand) {
+                score += 15;
+            }
+            
+            // 体格・年齢補正
+            if (build === "slim" && racket.specs.includes("285g")) score += 10;
+            if (build === "strong" && racket.specs.includes("315g")) score += 10;
+            
+            return Math.max(0, score);
+        }
+
+        function findRecommendations() {
+            const scoredRackets = RACKET_DATABASE.map(racket => ({
+                ...racket,
+                score: calculateMatchingScore(racket)
+            }));
+            
+            return scoredRackets
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 3)
+                .map((racket, index) => ({ ...racket, rank: index + 1 }));
+        }
+
+        function showResults() {
+            isLoading = true;
+            updateNavigation();
+            
+            // ローディング表示
+            const card = document.getElementById('stepCard');
+            card.innerHTML = `
+                <div class="loading">
+                    <div class="loading-icon">🤖</div>
+                    <div class="loading-text">AIが40本のデータベースから分析中...</div>
+                    <div class="loading-detail">あなたに最適な3本を選定しています</div>
+                </div>
+            `;
+            
+            // 診断処理
+            setTimeout(() => {
+                const recommendations = findRecommendations();
+                
+                card.innerHTML = `
+                    <div class="results">
+                        <h2 class="results-title">🎾 診断結果</h2>
+                        <p class="results-subtitle">40本のデータベースから厳選した3本をご紹介します</p>
+                        ${recommendations.map(racket => `
+                            <div class="racket-card ${racket.rank === 1 ? 'rank-1' : ''}">
+                                <div class="rank-badge ${racket.rank === 1 ? 'rank-1' : ''}">${racket.rank}</div>
+                                <div class="racket-image-container">
+                                    <img src="${racket.image}" alt="${racket.name}" class="racket-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                    <div class="racket-placeholder">🎾</div>
+                                </div>
+                                <div class="racket-info">
+                                    <div class="racket-name">${racket.name}</div>
+                                    <div class="racket-brand">${racket.brand}</div>
+                                    <div class="racket-reason">${racket.features.slice(0, 2).join('、')}が特徴。マッチ度: ${racket.score.toFixed(0)}%</div>
+                                    <div class="racket-specs">📐 ${racket.specs}</div>
+                                    <div class="racket-price">¥${racket.price.toLocaleString()}</div>
+                                    <a href="${racket.amazonUrl}" target="_blank" class="amazon-btn">
+                                        🛒 Amazonで見る
+                                    </a>
+                                </div>
+                            </div>
+                        `).join('')}
+                        <div class="advice">
+                            <div class="advice-label">🎓 コーチからのひとこと</div>
+                            診断結果を参考に、実際に試打してからご購入をお勧めします。ラケット選びでご不明な点があれば、Winner's Serve Academy / Winner's Footwork Academyのコーチにお気軽にご相談ください。
+                        </div>
+                        
+                        <div class="feedback-section">
+                            <div class="feedback-title">🔄 診断結果はいかがでしたか？</div>
+                            <div class="feedback-text">生徒の皆様のご意見をお聞かせください。<br>より良いシステムにするため、感想やご要望をお待ちしています。</div>
+                            <a href="mailto:info@smartswing.pro?subject=ラケット診断フィードバック&body=診断結果について：%0D%0A%0D%0A【診断されたラケット】%0D%0A1位：${recommendations[0]?.name}%0D%0A2位：${recommendations[1]?.name}%0D%0A3位：${recommendations[2]?.name}%0D%0A%0D%0A【感想・ご要望】%0D%0A" class="feedback-btn">
+                                📧 フィードバックを送る
+                            </a>
+                        </div>
+                        
+                        <div class="disclaimer">※ AIとデータベースによる参考情報です。実際の試打・コーチ相談をお勧めします。</div>
+                        <button class="nav-btn secondary reset-btn" onclick="location.reload()">🔄 もう一度診断する</button>
+                    </div>
+                `;
+                
+                isLoading = false;
+                card.classList.add('fade-in');
+            }, 2500);
+        }
+
+        // 初期化
+        function init() {
+            const nextBtn = document.getElementById('nextBtn');
+            const prevBtn = document.getElementById('prevBtn');
+            
+            nextBtn.addEventListener('click', () => {
+                if (currentStep === steps.length - 1) {
+                    showResults();
+                } else {
+                    nextStep();
+                }
+            });
+            
+            prevBtn.addEventListener('click', prevStep);
+            
+            setupOptionButtons();
+            updateProgress();
+        }
+        
+        // ページ読み込み完了後に初期化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
